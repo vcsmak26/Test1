@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Super Bowl Squares Game</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: #0b1c2d;
+  color: white;
+}
+h1 { margin-top: 10px; }
+.controls {
+  margin: 15px;
+}
+input, button {
+  padding: 8px;
+  margin: 5px;
+  border-radius: 5px;
+  border: none;
+}
+button {
+  background: #ffcc00;
+  cursor: pointer;
+  font-weight: bold;
+}
+table {
+  border-collapse: collapse;
+  margin: auto;
+}
+td, th {
+  border: 1px solid white;
+  width: 55px;
+  height: 55px;
+  text-align: center;
+  font-size: 12px;
+  cursor: pointer;
+}
+td:hover {
+  background: #1f3a5c;
+}
+.header-cell {
+  background: #132b44;
+  font-weight: bold;
+}
+.winner {
+  background: #00c853 !important;
+}
+.footer {
+  margin-top: 15px;
+}
+</style>
+</head>
+<body>
+
+<h1>🏈 Super Bowl Squares</h1>
+
+<div class="controls">
+  Team A: <input type="text" id="teamA" value="Team A">
+  Team B: <input type="text" id="teamB" value="Team B">
+  Price per Square: <input type="number" id="price" value="10">
+  <button onclick="generateBoard()">Generate Board</button>
+  <button onclick="assignNumbers()">Assign Numbers</button>
+</div>
+
+<div id="board"></div>
+
+<div class="controls">
+  <h3>Enter Current Score</h3>
+  <span id="teamALabel">Team A</span>: 
+  <input type="number" id="scoreA" value="0">
+  <span id="teamBLabel">Team B</span>: 
+  <input type="number" id="scoreB" value="0">
+  <button onclick="checkWinner()">Check Winner</button>
+</div>
+
+<div class="footer">
+  <h3 id="prizePool">Prize Pool: $0</h3>
+  <h3 id="winnerDisplay"></h3>
+</div>
+
+<script>
+let boardData = [];
+let numbersTop = [];
+let numbersSide = [];
+let totalSquares = 0;
+
+function generateBoard() {
+  const teamA = document.getElementById("teamA").value;
+  const teamB = document.getElementById("teamB").value;
+
+  document.getElementById("teamALabel").innerText = teamA;
+  document.getElementById("teamBLabel").innerText = teamB;
+
+  boardData = Array(10).fill().map(() => Array(10).fill(""));
+  numbersTop = Array(10).fill("");
+  numbersSide = Array(10).fill("");
+  totalSquares = 0;
+
+  let html = "<table><tr><th></th>";
+  for (let i = 0; i < 10; i++) {
+    html += `<th class="header-cell" id="top-${i}"></th>`;
+  }
+  html += "</tr>";
+
+  for (let row = 0; row < 10; row++) {
+    html += `<tr><th class="header-cell" id="side-${row}"></th>`;
+    for (let col = 0; col < 10; col++) {
+      html += `<td onclick="claimSquare(${row},${col})" id="cell-${row}-${col}"></td>`;
+    }
+    html += "</tr>";
+  }
+
+  html += "</table>";
+  document.getElementById("board").innerHTML = html;
+  updatePrize();
+}
+
+function claimSquare(row, col) {
+  if (boardData[row][col] !== "") return;
+
+  let name = prompt("Enter your name:");
+  if (!name) return;
+
+  boardData[row][col] = name;
+  document.getElementById(`cell-${row}-${col}`).innerText = name;
+  totalSquares++;
+  updatePrize();
+}
+
+function updatePrize() {
+  const price = document.getElementById("price").value;
+  document.getElementById("prizePool").innerText =
+    "Prize Pool: $" + (price * totalSquares);
+}
+
+function assignNumbers() {
+  let nums = [...Array(10).keys()];
+  numbersTop = shuffle(nums.slice());
+  numbersSide = shuffle(nums.slice());
+
+  for (let i = 0; i < 10; i++) {
+    document.getElementById(`top-${i}`).innerText = numbersTop[i];
+    document.getElementById(`side-${i}`).innerText = numbersSide[i];
+  }
+}
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function checkWinner() {
+  const scoreA = document.getElementById("scoreA").value % 10;
+  const scoreB = document.getElementById("scoreB").value % 10;
+
+  let col = numbersTop.indexOf(parseInt(scoreA));
+  let row = numbersSide.indexOf(parseInt(scoreB));
+
+  if (row === -1 || col === -1) {
+    alert("Numbers not assigned yet!");
+    return;
+  }
+
+  document.querySelectorAll("td").forEach(td => td.classList.remove("winner"));
+  const winnerCell = document.getElementById(`cell-${row}-${col}`);
+  winnerCell.classList.add("winner");
+
+  const winnerName = boardData[row][col] || "No one claimed this square";
+  document.getElementById("winnerDisplay").innerText =
+    "Winner: " + winnerName;
+}
+
+generateBoard();
+</script>
+
+</body>
+</html>
+
